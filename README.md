@@ -73,8 +73,9 @@ El laboratorio se distribuye desde la sección **Releases** con la imagen ya con
 2. Extraiga el archivo y entre en la carpeta:
 
    ```bash
-   tar -xf laboratorio-mrrobot-estudiantes.tar
-   cd laboratorio-mrrobot-estudiantes
+   cd mr-robot-container
+   unzip laboratorio-mrrobot.zip
+   cd laboratorio-mrrobot
    ```
 
 3. Levante el laboratorio:
