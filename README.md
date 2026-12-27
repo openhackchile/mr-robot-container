@@ -67,7 +67,7 @@ El laboratorio se distribuye desde la sección **Releases** con la imagen ya con
 1. Descargue el paquete en Kali:
 
    ```bash
-   wget (https://github.com/USUARIO/REPOSITORIO/releases/latest/download/laboratorio-mrrobot-estudiantes.tar
+   git clone https://github.com/openhackchile/mr-robot-container.git
    ```
 
 2. Extraiga el archivo y entre en la carpeta:
