@@ -1,97 +1,217 @@
-Laboratorio Mr. Robot
-Máquina de entrenamiento en Docker con servicios web y SSH, preparada para levantarse en Kali Linux. Está inspirada en Mr-Robot: 1 de VulnHub. Material de práctica de la asignatura OCY1104 Ciberseguridad Ofensiva.
+# Laboratorio Mr. Robot
 
-Advertencia
+![Asignatura](https://img.shields.io/badge/OCY1104-Ciberseguridad_Ofensiva-1f2937)
+![Entorno](https://img.shields.io/badge/Kali_Linux-x86__64-557C94?logo=kalilinux&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
+![Inspiración](https://img.shields.io/badge/VulnHub-Mr--Robot%3A_1-b91c1c)
 
-Este contenedor es vulnerable a propósito. Úselo solo con fines educativos, en una máquina virtual dentro de una red de laboratorio aislada (por ejemplo, Red NAT de VirtualBox). No lo levante con la VM en modo puente, en un servidor ni en un equipo accesible desde internet.
+Máquina de entrenamiento en Docker con servicios web y SSH, preparada para desplegarse en Kali Linux. Está inspirada en **Mr-Robot: 1** de VulnHub y corresponde a material de práctica de la asignatura **OCY1104 Ciberseguridad Ofensiva**.
 
-El desafío
-Encuentre las tres claves ocultas en la máquina:
+> [!CAUTION]
+> Este contenedor es **vulnerable a propósito**. Úselo exclusivamente con fines educativos, dentro de una máquina virtual en una red de laboratorio aislada (por ejemplo, **Red NAT** de VirtualBox). **No** lo ejecute en modo puente (*bridged*), en un servidor ni en un equipo accesible desde internet.
 
-clave-1-de-3.txt
-clave-2-de-3.txt
-clave-3-de-3.txt
-La última requiere privilegios de administrador. Documente cómo obtuvo cada una.
+## Tabla de contenidos
 
-Reglas
+- [El desafío](#el-desafío)
+- [Requisitos](#requisitos)
+- [Instalación](#instalación)
+- [Uso](#uso)
+- [Red y puertos](#red-y-puertos)
+- [Actualizar a una versión nueva](#actualizar-a-una-versión-nueva)
+- [Problemas frecuentes](#problemas-frecuentes)
+- [Uso responsable](#uso-responsable)
+- [Créditos](#créditos)
 
-Trabaje solo a través de la red, como si fuera un equipo remoto. No use docker exec, docker cp ni docker export, ni revise el contenido de la imagen.
-No publique soluciones ni claves en los issues de este repositorio.
-Requisitos
-Kali Linux de 64 bits (x86_64), con un usuario que pueda usar sudo.
-Unos 5 GB de espacio libre en disco.
-Puertos 80 y 22 libres en Kali.
-Conexión a internet para la descarga y, si falta, para instalar Docker.
-El script instala Docker si no está presente. Para instalarlo a mano:
+## El desafío
 
+Obtenga las tres claves ocultas en la máquina objetivo y **documente el procedimiento** seguido para conseguir cada una:
+
+- [ ] `clave-1-de-3.txt`
+- [ ] `clave-2-de-3.txt`
+- [ ] `clave-3-de-3.txt` *(requiere privilegios de administrador)*
+
+> [!IMPORTANT]
+> **Reglas del laboratorio**
+>
+> - Trabaje **únicamente a través de la red**, como si se tratara de un equipo remoto.
+> - **No** utilice `docker exec`, `docker cp`, `docker export` ni inspeccione el contenido de la imagen.
+> - **No** publique soluciones, pistas ni claves en los *issues* de este repositorio.
+
+## Requisitos
+
+- **Kali Linux de 64 bits (`x86_64`)** con un usuario que tenga permisos de `sudo`.
+- **5 GB** de espacio libre en disco (aproximadamente).
+- Puertos **80** y **22** libres en Kali (o puertos alternativos configurados mediante variables de entorno; vea [Red y puertos](#red-y-puertos)).
+- Conexión a internet para descargar el paquete y, si falta, instalar Docker.
+
+El script instala Docker automáticamente si no está presente.
+
+<details>
+<summary><strong>Instalación manual de Docker en Kali Linux</strong></summary>
+
+```bash
 sudo apt update
 sudo apt install -y docker.io curl
 sudo systemctl enable --now docker
-En Kali, el paquete correcto es docker.io, no docker.
+```
 
-Instalación
-El laboratorio se descarga desde la sección Releases, con la imagen ya construida. No es necesario clonar el repositorio.
+> [!NOTE]
+> En Kali Linux, el paquete correcto es **`docker.io`**, no `docker`.
 
-Descargue el paquete en Kali:
+</details>
 
-wget https://github.com/USUARIO/REPOSITORIO/releases/latest/download/laboratorio-mrrobot-estudiantes.tar
-Extráigalo:
+## Instalación
 
-tar -xf laboratorio-mrrobot-estudiantes.tar
-cd laboratorio-mrrobot-estudiantes
-Levante el laboratorio:
+El laboratorio se distribuye desde la sección **Releases** con la imagen ya construida; **no es necesario clonar el repositorio**.
 
-bash lab.sh up
-La primera ejecución carga la imagen y puede tardar unos minutos. Al terminar, el script comprueba los servicios y muestra la dirección del objetivo.
+1. Descargue el paquete en Kali:
 
-Uso
-Servicio	Dirección desde Kali
-Web (80)	http://172.31.0.10/
-SSH (22)	172.31.0.10
-No se entregan credenciales: encontrarlas es parte del ejercicio.
+   ```bash
+   wget [https://github.com/USUARIO/REPOSITORIO/releases/latest/download/laboratorio-mrrobot-estudiantes.tar](https://github.com/USUARIO/REPOSITORIO/releases/latest/download/laboratorio-mrrobot-estudiantes.tar)
+   ```
 
-Ejecute estos comandos dentro de la carpeta laboratorio-mrrobot-estudiantes:
+2. Extraiga el archivo y entre en la carpeta:
 
-Comando	Qué hace
-bash lab.sh up	Crea o inicia el laboratorio
-bash lab.sh check	Comprueba que los servicios respondan
-bash lab.sh down	Lo detiene y conserva los cambios
-bash lab.sh reset	Lo recrea desde cero y borra los cambios
-bash lab.sh logs	Muestra los registros
-bash lab.sh delete	Elimina el contenedor, la red y la imagen cargada
-Red y puertos
-Los puertos también se publican en la IP de Kali, por lo que otras máquinas de la misma red de laboratorio pueden acceder. Estas variables cambian ese comportamiento:
+   ```bash
+   tar -xf laboratorio-mrrobot-estudiantes.tar
+   cd laboratorio-mrrobot-estudiantes
+   ```
 
-Variable	Valor por defecto	Para qué sirve
-BIND_IP	0.0.0.0	IP de Kali donde se publican los puertos
-HTTP_PORT	80	Puerto web en Kali
-SSH_PORT	22	Puerto SSH en Kali
-Por ejemplo, para limitar el acceso al propio Kali:
+3. Levante el laboratorio:
 
+   ```bash
+   bash lab.sh up
+   ```
+
+La primera ejecución carga la imagen y puede tardar unos minutos. Al finalizar, el script verifica los servicios y muestra la dirección del objetivo.
+
+## Uso
+
+### Servicios expuestos
+
+| Servicio | Dirección desde Kali |
+| :--- | :--- |
+| **Web (80)** | `http://172.31.0.10/` |
+| **SSH (22)** | `172.31.0.10` |
+
+> [!NOTE]
+> No se entregan credenciales: descubrirlas forma parte del ejercicio.
+
+### Gestión del laboratorio
+
+Ejecute estos comandos dentro de la carpeta `laboratorio-mrrobot-estudiantes`:
+
+| Comando | Acción |
+| :--- | :--- |
+| `bash lab.sh up` | Crea o inicia el laboratorio |
+| `bash lab.sh check` | Comprueba que los servicios respondan |
+| `bash lab.sh down` | Detiene el laboratorio y conserva los cambios |
+| `bash lab.sh reset` | Lo recrea desde cero y **borra los cambios** |
+| `bash lab.sh logs` | Muestra los registros del contenedor |
+| `bash lab.sh delete` | Elimina el contenedor, la red y la imagen cargada |
+
+## Red y puertos
+
+Además de responder en `172.31.0.10`, los servicios se publican en la IP de Kali, permitiendo el acceso desde otras máquinas de la misma red de laboratorio. Puede ajustar este comportamiento con las siguientes variables de entorno:
+
+| Variable | Valor por defecto | Descripción |
+| :--- | :--- | :--- |
+| `BIND_IP` | `0.0.0.0` | IP de Kali donde se publican los puertos |
+| `HTTP_PORT` | `80` | Puerto web publicado en Kali |
+| `SSH_PORT` | `22` | Puerto SSH publicado en Kali |
+
+Ejemplo para restringir el acceso únicamente al propio Kali:
+
+```bash
 BIND_IP=127.0.0.1 bash lab.sh up
-Las variables se aplican al crear el contenedor. Si ya existe, use reset en lugar de up y vuelva a indicarlas.
+```
 
-Actualizar a una versión nueva
-Ejecute bash lab.sh delete, borre la carpeta y el archivo .tar anteriores, y repita la instalación. Se pierden los cambios hechos dentro de la máquina.
+> [!TIP]
+> Estas variables se aplican **al crear** el contenedor. Si el laboratorio ya existe, use `reset` en lugar de `up` y vuelva a indicar las variables.
 
-Problemas frecuentes
-El puerto 80 o 22 ya está en uso. Kali tiene activo su propio Apache o SSH. Deténgalo:
+## Actualizar a una versión nueva
 
+> [!WARNING]
+> Al actualizar se perderán todos los cambios realizados dentro de la máquina.
+
+1. Desde dentro de `laboratorio-mrrobot-estudiantes`, elimine la instancia actual:
+
+   ```bash
+   bash lab.sh delete
+   ```
+
+2. Salga de la carpeta y borre los archivos anteriores:
+
+   ```bash
+   cd ..
+   rm -rf laboratorio-mrrobot-estudiantes laboratorio-mrrobot-estudiantes.tar
+   ```
+
+3. Repita los pasos de la sección [Instalación](#instalación).
+
+## Problemas frecuentes
+
+<details>
+<summary><strong>El puerto 80 o 22 ya está en uso</strong></summary>
+
+Es probable que Kali tenga activos sus propios servicios Apache o SSH. Deténgalos con:
+
+```bash
 sudo systemctl stop apache2
 sudo systemctl stop ssh
-O publique el laboratorio en otros puertos de Kali (en 172.31.0.10 siguen siendo 80 y 22):
+```
 
+Alternativamente, publique el laboratorio en otros puertos de Kali (en `172.31.0.10` los servicios siguen en `80` y `22`):
+
+```bash
 HTTP_PORT=8080 SSH_PORT=2222 bash lab.sh up
-Hay otro laboratorio activo. Los laboratorios de la asignatura usan los mismos puertos. Detenga el otro con bash lab.sh down en su carpeta, o use puertos distintos.
+```
 
-La imagen está incompleta o dañada. Borre el archivo .tar, descárguelo de nuevo y extráigalo.
+*(Si el contenedor ya había sido creado, ejecute `reset` en lugar de `up`.)*
 
-Docker no responde. Revise su estado con sudo systemctl status docker.
+</details>
 
-El laboratorio dejó de funcionar durante la práctica. Ejecute bash lab.sh reset.
+<details>
+<summary><strong>Hay otro laboratorio activo</strong></summary>
 
-Uso responsable
-Las técnicas practicadas aquí solo deben aplicarse en este entorno o en sistemas para los que se tenga autorización expresa.
+Los laboratorios de la asignatura suelen compartir los mismos puertos. Detenga el otro laboratorio ejecutando `bash lab.sh down` en su carpeta, o levante este con puertos distintos mediante `HTTP_PORT` y `SSH_PORT`.
 
-Créditos
-Inspirado en la máquina Mr-Robot: 1, publicada en VulnHub. Este proyecto es una recreación educativa independiente, sin relación con VulnHub ni con la serie Mr. Robot.
+</details>
+
+<details>
+<summary><strong>La imagen está incompleta o dañada</strong></summary>
+
+Borre el archivo `laboratorio-mrrobot-estudiantes.tar`, descárguelo nuevamente desde **Releases** y vuelva a extraerlo.
+
+</details>
+
+<details>
+<summary><strong>Docker no responde</strong></summary>
+
+Compruebe el estado del servicio con:
+
+```bash
+sudo systemctl status docker
+```
+
+</details>
+
+<details>
+<summary><strong>El laboratorio dejó de funcionar durante la práctica</strong></summary>
+
+Restáurelo a su estado inicial ejecutando:
+
+```bash
+bash lab.sh reset
+```
+
+</details>
+
+## Uso responsable
+
+Las técnicas practicadas aquí solo deben aplicarse en este entorno controlado o en sistemas para los que exista **autorización expresa**.
+
+## Créditos
+
+Inspirado en la máquina **Mr-Robot: 1**, publicada en VulnHub. Este proyecto es una recreación educativa independiente, sin relación con VulnHub ni con la serie *Mr. Robot*.
+
